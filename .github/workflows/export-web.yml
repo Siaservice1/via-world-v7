@@ -1,0 +1,37 @@
+
+name: Export VIA WORLD Web
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  export-web:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3.0
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract VIA WORLD
+        run: |
+          mkdir project
+          unzip -q VIA_WORLD_V7_EXPORT_WEB_DEPUIS_TELEPHONE.zip -d project
+          test -f project/project.godot
+
+      - name: Export Web
+        run: |
+          cd project
+          mkdir -p build/web
+          godot --headless --path . --export-release "Web - Cloudflare" build/web/index.html
+          test -s build/web/index.html
+
+      - name: Upload Web Game
+        uses: actions/upload-artifact@v4
+        with:
+          name: VIA-WORLD-WEB
+          path: project/build/web/
+          if-no-files-found: error
